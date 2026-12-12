@@ -1,0 +1,11 @@
+{
+  "id": "example_plugin",
+  "name": "示例插件",
+  "version": "1.0",
+  "description": "启动和卸载时记录一条日志，用于验证插件生命周期。",
+  "author": "YOUR-GITHUB-LOGIN",
+  "min_app_version": "1.1.1",
+  "host_capabilities": [],
+  "permissions": [],
+  "dependencies": []
+}
