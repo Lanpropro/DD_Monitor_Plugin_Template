@@ -1,32 +1,39 @@
-# DD监控室CE 社区插件模板
+# DD监控室 CE 官方社区插件开发示例
 
-[使用模板](https://github.com/Lanpropro/DD_Monitor_Plugin_Template/generate) · [插件开发指南](https://github.com/Lanpropro/DD_Monitor_Plugins/blob/develop/docs/development/README.md) · [申请收录](https://github.com/Lanpropro/DD_Monitor_Plugins/issues/new?template=4-community.yml)
+[用此模板创建仓库](https://github.com/Lanpropro/DD_Monitor_Plugin_Template/generate) · [作者指南](CONTRIBUTING.md) · [AI 协作约定](AGENTS.md) · [插件接口](https://github.com/Lanpropro/DD_Monitor_CE/blob/develop/docs/plugins.md) · [申请收录](https://github.com/Lanpropro/DD_Monitor_Plugins/issues/new?template=4-community.yml)
 
-## 创建自己的插件
+**主播速览** 是一款可以装进 CE 的示例插件。它把功能中心入口、头像列表、后台筛选、显示设置和卸载清理串成一个完整例子。默认展示 5 位虚构主播，无需登录。
 
-1. 点击 **Use this template**，以个人 GitHub 账号创建公开仓库，开启 Issues 和 Actions。用户可以直接在你的仓库报告问题或提出建议。
-2. 修改 `plugin.json` 中的 ID、名称、说明、最低本体版本和作者。作者填仓库所有者的 GitHub 登录名。ID 使用小写字母开头，后接小写字母、数字或下划线，上架后保持稳定。版本使用 1.0、1.1、1.1.1 等数字格式。按实际情况填写 `host_capabilities`、`permissions` 和 `dependencies` 字符串列表。
-3. 修改 `plugin.py` 和测试。根目录保留入口、清单、README、CHANGELOG、LICENSE 和 NOTICE.md。可选图标放在根目录 `icon.png` 并在清单设置 `"icon": "icon.png"`。其他运行模块放入 `src/`，资源放入 `assets/`。打包只取提交中这些路径，测试与工作流留在作者仓库。
-4. 将本 README 换成使用说明，附上本仓库 Issues 链接、验收步骤、权限说明、数据位置、禁用与卸载影响。更新 CHANGELOG 和许可材料。用户报告问题前请提醒他们移除账号、Cookie 和令牌。
+![主播速览深色主题。每行展示头像、昵称、平台、房间号和开播状态](docs/preview-dark.png)
 
-## 测试与发布候选
+[浅色主题](docs/preview-light.png) · [窄窗口](docs/preview-narrow.png) · [设计理念与正反例](https://github.com/Lanpropro/DD_Monitor_CE/blob/develop/docs/features/interface-design.md) · [控件截图与动效](https://github.com/Lanpropro/DD_Monitor_CE/blob/develop/docs/development/ui-gallery.md) · [界面贡献指南](https://github.com/Lanpropro/DD_Monitor_CE/blob/develop/docs/development/ui-contribution.md)
 
-在 Python 3.11 或更新版本中运行以下命令。构建读取最近一次提交，先提交本次插件改动。
+## 第一次运行
+
+准备 Git、Python 3.11 或更新版本，以及独立的 DD监控室 CE 1.1.7 或更新版本测试环境。在克隆的仓库根目录执行以下命令。
 
 ```sh
 python -m unittest discover -s tests
 python tools/package.py
 ```
 
-在独立的 DD监控室CE 测试环境中，从「设置 → 插件」导入 dist 中的 ZIP，启用并重启。验证功能、从上一版升级、禁用重启及卸载。示例在加载和卸载时各记录一条日志。
+打包读取最近一次 Git 提交。直接下载的源码压缩包缺少 Git 历史。基础测试使用标准库，联调测试需要按[作者指南](CONTRIBUTING.md#在最低本体上联调)设置 `DDM_CE_HOME`。
 
-确认测试通过后，将版本提交推送到自己的仓库，再推送同版本标签。
+1. 在 CE「设置 → 插件 → 装载插件…」选择 `dist/example_plugin-1.0.zip`，启用并重启。从功能中心进入「主播速览」。
+2. 输入 `tzdt` 找到「桃子电台」。清空搜索后选「待核实」，应只看到「北岛小熊」。缺少头像的「晚风音乐社」用「晚」占位。
+3. 点右上角的调节图标，关闭「显示房间号」。列表立即更新，重新打开仍保留设置。点右上角的叉号返回画面墙。
+4. 可选地点击「读取本机关注」。点击「更新快照」再次读取，点击回转箭头回到虚构示例。
 
-```sh
-git tag v1.0
-git push origin v1.0
-```
+## 数据与停用
 
-Actions 运行测试，检查标签与清单一致，生成带 SHA-256 的单插件 ZIP，并在作者仓库发布候选 Release。首次向官方申请收录时填写仓库地址、版本和验收步骤。官方审核通过后才会通过插件商店分发。
+- 读取本机关注由用户触发。插件只取宿主已有的关注和状态快照，有可用的本机哔哩哔哩账号时再取缓存头像。未登录、缺图或其他平台均可使用文字占位。状态可能滞后，未知状态单独标为「待核实」。
+- 搜索在本机执行。插件不向直播平台请求数据，不读取 Cookie，不发送弹幕，不修改关注。切换账号会回到示例，关闭页面会停止筛选并释放插件持有的快照。
+- 仅「显示房间号」通过宿主保存到插件设置。禁用或卸载后重启，功能入口消失。宿主可能保留设置项，插件不会清除用户的关注或其他设置。
 
-后续在自己的仓库处理 Issue，修复后更新版本和 CHANGELOG，再推送新标签。官方定期检查已收录仓库。需要修正已公开的候选时使用新版本，保留旧标签和附件以便核对。
+## 用它开发自己的插件
+
+创建个人仓库后，先修改 `plugin.json` 的 ID、作者和功能说明。保留需要的代码，删去用不到的示例数据、资源和权限。把本页换成用户能直接使用的说明，保留作者指南和 AI 约定供协作使用。示例 ID 可本地打包，发布流程会拒绝它。
+
+[从示例改出自己的功能](CONTRIBUTING.md#从示例改出自己的功能) · [独立仓库投稿规则](https://github.com/Lanpropro/DD_Monitor_Plugins/blob/develop/CONTRIBUTING.md#独立仓库投稿) · [反馈模板问题](https://github.com/Lanpropro/DD_Monitor_Plugin_Template/issues)
+
+源码仓库包含预览图、作者指南和测试。安装包仅携带运行文件和用户说明。反馈问题时请移除截图与日志里的账号、真实关注、Cookie、令牌和私密地址。

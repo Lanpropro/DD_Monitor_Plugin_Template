@@ -1,11 +1,12 @@
 {
   "id": "example_plugin",
-  "name": "示例插件",
+  "name": "主播速览",
   "version": "1.0",
-  "description": "启动和卸载时记录一条日志，用于验证插件生命周期。",
+  "description": "社区插件开发示例。用虚构主播体验头像、状态筛选和显示设置，也可手动查看本机关注快照。",
   "author": "YOUR-GITHUB-LOGIN",
-  "min_app_version": "1.1.1",
-  "host_capabilities": [],
-  "permissions": [],
-  "dependencies": []
+  "min_app_version": "1.1.7",
+  "host_capabilities": ["workspace", "ui", "rooms", "events"],
+  "permissions": ["settings", "local_follows", "local_avatars"],
+  "dependencies": ["PySide6", "pypinyin"],
+  "icon": "icon.png"
 }
