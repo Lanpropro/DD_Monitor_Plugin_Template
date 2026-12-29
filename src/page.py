@@ -9,7 +9,7 @@ from PySide6.QtWidgets import (QBoxLayout, QFrame, QHBoxLayout, QLabel, QLineEdi
 
 from ddm import theme
 from ddm.search import matches_query
-from ddm.ui import HintLabel, SegmentedControl, TitleLabel, settings_color
+from ddm.ui import HintLabel, NavigationButton, SegmentedControl, TitleLabel, settings_color
 
 from .presentation import ROOT, Tool, room_card
 from .rooms import DEMO, filter_rooms, from_snapshot
@@ -43,8 +43,12 @@ class Overview(QWidget):
         logo.setPixmap(QPixmap(str(ROOT / 'icon.png')).scaledToWidth(32, Qt.SmoothTransformation))
         header.addWidget(logo)
         header.addWidget(TitleLabel('主播速览'), 1)
-        header.addWidget(Tool('显示设置', 'settings', self.open_settings, compact=True))
-        header.addWidget(Tool('返回画面墙', 'close', self.close, compact=True))
+        settings = NavigationButton('显示设置', 'settings', self)
+        settings.clicked.connect(self.open_settings)
+        header.addWidget(settings)
+        close = NavigationButton('返回画面墙', 'close', self)
+        close.clicked.connect(self.close)
+        header.addWidget(close)
         box.addLayout(header)
 
         source = QHBoxLayout()

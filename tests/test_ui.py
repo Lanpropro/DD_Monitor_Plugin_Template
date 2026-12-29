@@ -18,12 +18,13 @@ if HOST:
     os.environ['QT_QPA_PLATFORM'] = 'offscreen'
     os.environ['DDM_NO_SAVE'] = '1'
     sys.path.insert(0, HOST)
-    from PySide6.QtCore import QEvent, Qt
+    from PySide6.QtCore import QEvent, QSize, Qt
     from PySide6.QtGui import QPixmap
+    from PySide6.QtTest import QTest
     from PySide6.QtWidgets import QApplication, QWidget, QVBoxLayout, QBoxLayout
 
     from ddm import plugins, theme
-    from ddm.ui import ActionButton, Avatar, ToggleSwitch
+    from ddm.ui import ActionButton, Avatar, NavigationButton, ToggleSwitch
 
 
 @unittest.skipUnless(HOST, '设置 DDM_CE_HOME 后运行 CE 离屏联调')
@@ -93,14 +94,31 @@ class WorkspaceTests(unittest.TestCase):
                 self.assertFalse(tool.icon().isNull())
         self.assertFalse(self.page.rows.itemAt(0).widget().findChild(Avatar).pixmap().isNull())
         self.assertEqual(self.page.rows.itemAt(4).widget().findChild(Avatar).text(), '晚')
-        self.page.open_settings()
+        settings, close = self.page.findChildren(NavigationButton, options=Qt.FindDirectChildrenOnly)
+        for button, kind, name in [(settings, 'settings', '显示设置'), (close, 'close', '返回画面墙')]:
+            self.assertEqual(button.kind, kind)
+            self.assertEqual(button.size(), QSize(34, 34))
+            self.assertEqual(button.accessibleName(), name)
+            self.assertEqual(button.toolTip(), name)
+            self.assertTrue(button.focusPolicy() & Qt.TabFocus)
+        close.setFocus()
+        QTest.keyClick(close, Qt.Key_Backtab)
+        self.assertTrue(settings.hasFocus())
+        QTest.keyClick(settings, Qt.Key_Space)
         switch = self.window.findChild(ToggleSwitch)
+        self.assertTrue(switch.isVisible())
         self.assertTrue(switch.isChecked())
         self.assertFalse(self.manager.plugin_settings)
         switch.click()
         self.assertFalse(self.plugin.context.setting('show_room_id', True))
         self.assertNotIn('10001', self.page.rows.itemAt(0).widget().accessibleName())
-        self.page.close()
+        switch.window().close()
+        self.window.activateWindow()
+        self.app.processEvents()
+        settings.setFocus()
+        QTest.keyClick(settings, Qt.Key_Tab)
+        self.assertTrue(close.hasFocus())
+        QTest.keyClick(close, Qt.Key_Space)
         self.assertTrue(self.wall.isVisible())
         self.assertIsNone(self.plugin.page)
         self.entry.click()

@@ -12,9 +12,6 @@ from ddm.ui import ActionButton, Avatar, ElidedLabel, SettingsSurface
 ROOT = Path(__file__).resolve().parents[1]
 # 24 × 24 线框图标。原始路径留在这里，切换主题时按文字颜色重绘。
 PATHS = {
-    'settings': 'M3 7h5m5 0h8M3 17h9m5 0h4 M8 7a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0 '
-                'M12 17a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0',
-    'close': 'M6 6l12 12M18 6L6 18',
     'prev': 'M15 5l-7 7 7 7',
     'next': 'M9 5l7 7-7 7',
     'read': 'M4 5v14h16V5z M4 14h5l1 2h4l1-2h5 M12 7v5m-2-2 2 2 2-2',
